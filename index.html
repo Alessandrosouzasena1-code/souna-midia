@@ -249,7 +249,9 @@ section{padding:clamp(80px,12vw,150px) 0;position:relative}
 .ph .note{position:absolute;left:14px;bottom:14px;font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);padding:6px 10px;border-radius:6px;color:#ddd}
 .founder p{color:var(--muted);margin-top:18px;max-width:56ch;font-size:17px}
 .founder p strong{color:var(--text)}
-.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(64px,9vw,100px)}
+.logos{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:clamp(64px,9vw,100px) calc(var(--gutter)*-1) 0;padding:6px var(--gutter) 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.logos::-webkit-scrollbar{display:none}
+.logos .mk{flex:0 0 clamp(150px,22vw,230px)}
 .logos-h{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:clamp(64px,9vw,100px)}
 .logos-h + .logos{margin-top:18px}
 .mk{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;isolation:isolate;border:1px solid rgba(242,183,30,.2);background:radial-gradient(circle at 50% 44%,rgba(242,183,30,.16),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.82)),var(--stone) url(assets/tex-a.webp) center/cover;display:flex;align-items:center;justify-content:center;padding:16px 14px 44px;transition:transform .25s,border-color .25s,box-shadow .25s}
@@ -386,7 +388,6 @@ footer{border-top:1px solid var(--line);padding:60px 0 34px;background:#070809}
   .two,.after,.proc-grid,.feat,.split,.founder{grid-template-columns:1fr}
   .errs,.svc{grid-template-columns:1fr}
   .proc-img{position:relative;top:0;max-width:420px}
-  .logos{grid-template-columns:repeat(3,minmax(0,1fr))}
   .foot{grid-template-columns:1fr 1fr}
   .clist li{grid-template-columns:44px 1fr;gap:6px 14px}
   .clist li p,.clist li .pill{grid-column:2}
@@ -396,7 +397,6 @@ footer{border-top:1px solid var(--line);padding:60px 0 34px;background:#070809}
 @media (max-width:560px){
   .top-r .btn{display:none}
   .stats{gap:8px}.stats div{padding:12px}
-  .logos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot{grid-template-columns:1fr}
   .cta-row .btn{flex:1 1 100%}
   .proc li{grid-template-columns:56px 1fr}
@@ -762,7 +762,7 @@ footer{border-top:1px solid var(--line);padding:60px 0 34px;background:#070809}
         <p>A mesma pessoa que escreve o roteiro está no set e acompanha o corte final. Por isso a Souna trabalha com <strong>poucos clientes por vez</strong> e acompanha cada um de perto.</p>
       </div>
     </div>
-    <p class="logos-h">Marcas que já passaram pela Souna · toque para ver o Instagram</p>
+    <p class="logos-h">Quem já fez acontecer com a Souna · arraste para o lado e toque para ver o Instagram</p>
     <div class="logos" aria-label="Marcas atendidas">
       <a class="mk" href="https://www.instagram.com/pizza.prime.pirituba/" target="_blank" rel="noopener" aria-label="Pizza Prime Pirituba no Instagram"><span class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><img src="assets/logos/pizza-prime.webp" alt="Logo Pizza Prime Pirituba" loading="lazy"><span class="bn">Pizza Prime<i>Pirituba</i></span></a>
       <a class="mk" href="https://www.instagram.com/pizza.prime.pompeia/" target="_blank" rel="noopener" aria-label="Pizza Prime Pompeia no Instagram"><span class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><img src="assets/logos/pizza-prime.webp" alt="Logo Pizza Prime Pompeia" loading="lazy"><span class="bn">Pizza Prime<i>Pompeia</i></span></a>
@@ -913,6 +913,26 @@ const WA_MSG = "Oi, Souna! Vi o portfólio e quero um orçamento.";
   v.addEventListener("playing",arm);
   v.addEventListener("ended",nextHero);
   if (reduceM){ v.loop=true; }
+})();
+// Faixa de marcas: desliza sozinha, para quando a pessoa toca ou passa o mouse
+(function(){
+  var el=document.querySelector('.logos'); if(!el) return;
+  var items=Array.prototype.slice.call(el.children);
+  items.forEach(function(n){var c=n.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;el.appendChild(c);});
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var paused=false,resume=null,last=0,pos=0;
+  function half(){return el.scrollWidth/2;}
+  function hold(){paused=true;clearTimeout(resume);}
+  function release(){clearTimeout(resume);resume=setTimeout(function(){paused=false;pos=el.scrollLeft;},2500);}
+  el.addEventListener('mouseenter',hold);el.addEventListener('mouseleave',release);
+  el.addEventListener('touchstart',hold,{passive:true});el.addEventListener('touchend',release,{passive:true});
+  el.addEventListener('focusin',hold);el.addEventListener('focusout',release);
+  el.addEventListener('scroll',function(){if(paused){var h=half();if(el.scrollLeft>=h)el.scrollLeft-=h;else if(el.scrollLeft<=0)el.scrollLeft+=h;}},{passive:true});
+  if(reduce) return;
+  function tick(t){if(!last)last=t;var dt=Math.min(t-last,64);last=t;
+    if(!paused&&el.getBoundingClientRect().bottom>0){pos+=dt*0.04;var h=half();if(pos>=h)pos-=h;el.scrollLeft=pos;}
+    requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
